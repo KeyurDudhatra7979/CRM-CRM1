@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.M. Securities - Client Profile CRM System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script>
+        /* Avoid a login flash for an existing session before styles paint. */
+        try {
+            var saved = localStorage.getItem('smcrm_session') || sessionStorage.getItem('smcrm_session');
+            if (saved && JSON.parse(saved).username) document.documentElement.classList.add('has-session');
+        } catch (e) {}
+    </script>
+</head>
+<body>
+    <!-- Login overlay -->
+    <div class="login-screen" id="loginScreen" aria-hidden="false">
+        <div class="login-card">
+            <div class="login-card-head">
+                <img src="./logo.png" alt="S.M. Securities" class="login-logo">
+                <div>
+                    <div class="login-brand-name">S.M. SECURITIES</div>
+                    <span class="login-kicker"><i class="fas fa-shield-alt"></i> Client Profile CRM</span>
+                </div>
+            </div>
+            <div class="login-panel-head">
+                <h1>Welcome back</h1>
+                <p>Sign in to continue to your CRM workspace.</p>
+            </div>
+            <form id="loginForm" class="login-form" novalidate>
+                <div class="login-field">
+                    <label for="loginUsername">Username</label>
+                    <div class="login-input">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="loginUsername" name="username" autocomplete="username" placeholder="Enter your username" required>
+                    </div>
+                </div>
+                <div class="login-field">
+                    <label for="loginPassword">Password</label>
+                    <div class="login-input">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+                        <button type="button" class="login-eye" id="loginEye" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <label class="login-remember">
+                    <input type="checkbox" id="loginRemember" checked>
+                    <span>Keep me signed in on this device</span>
+                </label>
+                <div class="login-error" id="loginError" role="alert" aria-live="polite"></div>
+                <button type="submit" class="btn btn-primary login-submit" id="loginSubmit">
+                    <span>Sign In</span><i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <div class="login-demo">
+                <span><i class="fas fa-key"></i> Demo accounts — click to quick-fill</span>
+                <button type="button" class="demo-chip" data-user="Admin" data-pass="Admin123">Admin</button>
+                <button type="button" class="demo-chip" data-user="Yagnik" data-pass="Yagnik123">Yagnik</button>
+                <button type="button" class="demo-chip" data-user="Keyur" data-pass="Keyur123">Keyur</button>
+                <button type="button" class="demo-chip" data-user="Harsh" data-pass="Harsh123">Harsh</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <div class="logo">
+                    <img src="./logo.png" alt="S.M. Securities Logo" class="logo-img">
+                    <span class="logo-text">S.M. SECURITIES</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search clients, leads, activities..." id="globalSearch">
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon reset-demo-btn" id="resetDemoBtn" title="Reset Demo Data" aria-label="Reset demo data">
+                    <i class="fas fa-rotate-left"></i>
+                </button>
+                <div class="notification-menu" id="notificationMenu">
+                    <button class="btn-icon" id="notificationBtn" title="Notifications" aria-label="Notifications" aria-expanded="false">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notificationCount">3</span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown" role="dialog" aria-label="Notifications">
+                        <div class="notification-dropdown-head">
+                            <div>
+                                <strong>Notifications</strong>
+                                <span id="notificationSubtitle">3 unread</span>
+                            </div>
+                            <button type="button" class="notification-mark-all" id="markAllNotificationsBtn">Mark all as read</button>
+                        </div>
+                        <div class="notification-list" id="notificationList"></div>
+                        <div class="notification-dropdown-foot"><i class="fas fa-check-circle"></i> Click a notification to mark it as read</div>
+                    </div>
+                </div>
+                <div class="user-menu">
+                    <button class="user-avatar" id="userMenuBtn">
+                        <span class="header-avatar" id="headerAvatar">Y</span>
+                        <span class="header-user-meta">
+                            <span class="header-user-name" id="headerUserName">Yagnik</span>
+                            <span class="role-badge" id="headerRoleBadge">Employee</span>
+                        </span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-info">
+                            <div class="avatar" id="dropdownAvatar">Y</div>
+                            <div>
+                                <strong id="dropdownUserName">Yagnik</strong>
+                                <small id="dropdownUserRole">Relationship Manager</small>
+                            </div>
+                        </div>
+                        <div class="dropdown-scope" id="dropdownScope">
+                            <i class="fas fa-shield-alt"></i> <span>My records only</span>
+                        </div>
+                        <hr>
+                        <a href="#" class="dropdown-item" onclick="switchModule('dashboard'); return false;"><i class="fas fa-chart-line"></i> My Dashboard</a>
+                        <a href="#" class="dropdown-item" onclick="switchModule('reports'); return false;"><i class="fas fa-file-pdf"></i> Reports &amp; MIS</a>
+                        <hr>
+                        <a href="#" class="dropdown-item dropdown-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar Toggle for Mobile -->
+        <button class="btn-icon sidebar-toggle" id="sidebarToggleBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="main-container">
+            <!-- Side Navigation -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <img src="./logo.png" alt="S.M. Securities" class="sidebar-logo">
+                    <span class="sidebar-logo-text">S.M. SECURITIES</span>
+                </div>
+                <nav class="nav-menu">
+                    <div class="nav-section">
+                        <span class="nav-section-title">MAIN</span>
+                        <a href="#" class="nav-item active" data-module="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">ACQUISITION</span>
+                        <a href="#" class="nav-item" data-module="leads">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Leads</span>
+                            <span class="badge badge-primary" id="leadsCount">120</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="clients">
+                            <i class="fas fa-users"></i>
+                            <span>Clients</span>
+                            <span class="badge badge-primary" id="clientsCount">2,450</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">RELATIONSHIP</span>
+                        <a href="#" class="nav-item" data-module="client360">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Client Profile</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="activities">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Activities & Follow-ups</span>
+                            <span class="badge badge-warning" id="followupsCount">15</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">ONBOARDING</span>
+                        <a href="#" class="nav-item" data-module="kyc">
+                            <i class="fas fa-id-card"></i>
+                            <span>KYC & Onboarding</span>
+                            <span class="badge badge-danger" id="kycCount">8</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">BUSINESS</span>
+                        <a href="#" class="nav-item" data-module="products">
+                            <i class="fas fa-box"></i>
+                            <span>Products & Opportunities</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="pipeline">
+                            <i class="fas fa-stream"></i>
+                            <span>Sales Pipeline</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="ipo">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>IPO Management</span>
+                            <span class="badge badge-info" id="ipoCount">12</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">SERVICE</span>
+                        <a href="#" class="nav-item" data-module="service">
+                            <i class="fas fa-headset"></i>
+                            <span>Service & Support</span>
+                            <span class="badge badge-warning" id="ticketsCount">5</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">ANALYTICS</span>
+                        <a href="#" class="nav-item" data-module="portfolio">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Portfolio / Investment Review</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="revenue">
+                            <i class="fas fa-rupee-sign"></i>
+                            <span>Revenue & Performance</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="reports">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reports & MIS</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-section">
+                        <span class="nav-section-title">WORKSPACE</span>
+                        <a href="#" class="nav-item" data-module="employees" data-admin-only>
+                            <i class="fas fa-user-tie"></i>
+                            <span>Employee / RM Management</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="tasks">
+                            <i class="fas fa-tasks"></i>
+                            <span>Tasks & Escalations</span>
+                        </a>
+                        <a href="#" class="nav-item" data-module="settings" data-admin-only>
+                            <i class="fas fa-cogs"></i>
+                            <span>Settings & Master Data</span>
+                        </a>
+                    </div>
+                </nav>
+                <div class="sidebar-user" id="sidebarUser">
+                    <div class="sidebar-user-avatar" id="sidebarAvatar">Y</div>
+                    <div class="sidebar-user-meta">
+                        <strong id="sidebarUserName">Yagnik</strong>
+                        <span class="role-badge" id="sidebarRoleBadge">Employee</span>
+                    </div>
+                    <button class="sidebar-logout" type="button" onclick="logout()" title="Logout" aria-label="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Mobile sidebar backdrop -->
+            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+            <!-- Main Content Area -->
+            <main class="main-content" id="mainContent">
+                <!-- Dashboard Module -->
+                <section class="module active" id="module-dashboard">
+                    <div class="page-header">
+                        <h1 id="dashboardTitle">Management Dashboard</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="refreshDashboard">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid" id="kpiGrid"></div>
+
+                    <!-- Charts Row -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 id="funnelTitle">Sales Funnel</h3>
+                                <span class="chart-period">This Month</span>
+                            </div>
+                            <div class="chart-content">
+                                <div class="funnel-chart" id="funnelChart"></div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 id="revenueTrendTitle">Revenue Trend</h3>
+                                <span class="chart-period">Last 6 Months</span>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Tables -->
+                    <div class="tables-grid">
+                        <div class="table-card">
+                            <div class="table-header">
+                                <h3>Today's Activities</h3>
+                                <a href="#" class="view-all" data-module="activities">View All</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="todaysActivitiesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Type</th>
+                                            <th>Client</th>
+                                            <th>Purpose</th>
+                                            <th>RM</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-header">
+                                <h3>Pending Actions</h3>
+                                <a href="#" class="view-all" data-module="tasks">View All</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="pendingActionsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Priority</th>
+                                            <th>Action</th>
+                                            <th>Client/Lead</th>
+                                            <th>Due</th>
+                                            <th>Assigned</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RM Performance -->
+                    <div class="table-card full-width">
+                        <div class="table-header">
+                            <h3 id="rmPerfTitle">RM Performance Overview</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="rmPerformanceTable">
+                                <thead>
+                                    <tr>
+                                        <th>RM</th>
+                                        <th>Target</th>
+                                        <th>Achievement</th>
+                                        <th>%</th>
+                                        <th>Gap/Surplus</th>
+                                        <th>Leads</th>
+                                        <th>Clients</th>
+                                        <th>Active</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Leads Module -->
+                <section class="module" id="module-leads">
+                    <div class="page-header">
+                        <h1>Lead Management</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addLeadBtn">
+                                <i class="fas fa-plus"></i> New Lead
+                            </button>
+                            <button class="btn btn-secondary" id="importLeadsBtn">
+                                <i class="fas fa-file-import"></i> Import
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <select id="leadStatusFilter" class="filter-select">
+                                <option value="">All Status</option>
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Interested">Interested</option>
+                                <option value="Qualified">Qualified</option>
+                                <option value="Follow-up">Follow-up</option>
+                                <option value="KYC Started">KYC Started</option>
+                                <option value="KYC Completed">KYC Completed</option>
+                                <option value="Account Opened">Account Opened</option>
+                                <option value="Activated">Activated</option>
+                                <option value="Converted">Converted</option>
+                                <option value="Lost">Lost</option>
+                            </select>
+                            <select id="leadSourceFilter" class="filter-select">
+                                <option value="">All Sources</option>
+                                <option value="Referral">Referral</option>
+                                <option value="Existing Client">Existing Client</option>
+                                <option value="Website">Website</option>
+                                <option value="Social Media">Social Media</option>
+                                <option value="Digital Campaign">Digital Campaign</option>
+                                <option value="Walk-in">Walk-in</option>
+                                <option value="Employee Referral">Employee Referral</option>
+                                <option value="Seminar/Webinar">Seminar/Webinar</option>
+                                <option value="Calling">Calling</option>
+                                <option value="Angel One Referral">Angel One Referral</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select id="leadPriorityFilter" class="filter-select">
+                                <option value="">All Priority</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                            <select id="leadRMFilter" class="filter-select" data-admin-only>
+                                <option value="">All RMs</option>
+                            </select>
+                        </div>
+                        <div class="filter-search">
+                            <input type="text" id="leadSearch" placeholder="Search leads..." class="search-input">
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table" id="leadsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Lead ID</th>
+                                        <th>Date</th>
+                                        <th>Name</th>
+                                        <th>Mobile</th>
+                                        <th>Email</th>
+                                        <th>City</th>
+                                        <th>Source</th>
+                                        <th>Type</th>
+                                        <th>Products</th>
+                                        <th>RM</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Expected Value</th>
+                                        <th>Next Follow-up</th>
+                                        <th>Score</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Clients Module -->
+                <section class="module" id="module-clients">
+                    <div class="page-header">
+                        <h1>Client Management</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addClientBtn">
+                                <i class="fas fa-plus"></i> New Client
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <select id="clientSegmentFilter" class="filter-select">
+                                <option value="">All Segments</option>
+                                <option value="A">A - High Value</option>
+                                <option value="B">B - Growth</option>
+                                <option value="C">C - Standard</option>
+                                <option value="D">D - Inactive</option>
+                            </select>
+                            <select id="clientStatusFilter" class="filter-select">
+                                <option value="">All Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                            <select id="clientRMFilter" class="filter-select" data-admin-only>
+                                <option value="">All RMs</option>
+                            </select>
+                        </div>
+                        <div class="filter-search">
+                            <input type="text" id="clientSearch" placeholder="Search clients..." class="search-input">
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table" id="clientsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Client ID</th>
+                                        <th>Name</th>
+                                        <th>Mobile</th>
+                                        <th>Email</th>
+                                        <th>PAN</th>
+                                        <th>City</th>
+                                        <th>Segment</th>
+                                        <th>RM</th>
+                                        <th>Since</th>
+                                        <th>Status</th>
+                                        <th>Products</th>
+                                        <th>Revenue</th>
+                                        <th>Last Activity</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Client Profile Module -->
+                <section class="module" id="module-client360">
+                    <div class="page-header">
+                        <h1>Client Profile</h1>
+                        <div class="page-actions">
+                            <input type="text" id="client360Search" placeholder="Search client by ID, Name, PAN..." class="search-input" style="width: 350px;">
+                        </div>
+                    </div>
+
+                    <div class="client-360-container" id="client360Container">
+                        <div class="client-select-placeholder">
+                            <img src="./logo.png" alt="Client" class="client-placeholder-logo">
+                            <h3>Select a Client</h3>
+                            <p>Search and select a client to view their complete profile</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activities & Follow-ups Module -->
+                <section class="module" id="module-activities">
+                    <div class="page-header">
+                        <h1>Activities & Follow-ups</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addActivityBtn">
+                                <i class="fas fa-plus"></i> Log Activity
+                            </button>
+                            <button class="btn btn-secondary" id="addFollowupBtn">
+                                <i class="fas fa-calendar-plus"></i> Schedule Follow-up
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs" id="activityTabs">
+                        <button class="tab-btn active" data-tab="activities">All Activities</button>
+                        <button class="tab-btn" data-tab="followups">My Follow-ups</button>
+                        <button class="tab-btn" data-tab="meetings">Meetings</button>
+                        <button class="tab-btn" data-tab="calls">Calls</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-activities">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="activityTypeFilter" class="filter-select">
+                                    <option value="">All Types</option>
+                                    <option value="Call">Call</option>
+                                    <option value="WhatsApp">WhatsApp</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Meeting">Meeting</option>
+                                    <option value="Video Meeting">Video Meeting</option>
+                                    <option value="Follow-up">Follow-up</option>
+                                    <option value="Product Discussion">Product Discussion</option>
+                                    <option value="Portfolio Review">Portfolio Review</option>
+                                    <option value="KYC Follow-up">KYC Follow-up</option>
+                                    <option value="Complaint">Complaint</option>
+                                    <option value="Service Request">Service Request</option>
+                                </select>
+                                <select id="activityRMFilter" class="filter-select" data-admin-only>
+                                    <option value="">All RMs</option>
+                                </select>
+                            </div>
+                            <div class="filter-search">
+                                <input type="text" id="activitySearch" placeholder="Search activities..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="activitiesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time</th>
+                                            <th>Type</th>
+                                            <th>Client</th>
+                                            <th>RM</th>
+                                            <th>Purpose</th>
+                                            <th>Outcome</th>
+                                            <th>Next Action</th>
+                                            <th>Next Follow-up</th>
+                                            <th>Priority</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-followups">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="followupFilter" class="filter-select">
+                                    <option value="today">Today</option>
+                                    <option value="tomorrow">Tomorrow</option>
+                                    <option value="overdue">Overdue</option>
+                                    <option value="thisweek">This Week</option>
+                                    <option value="high">High Priority</option>
+                                </select>
+                                <select id="followupRMFilter" class="filter-select" data-admin-only>
+                                    <option value="">All RMs</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="followup-list" id="followupsList"></div>
+                    </div>
+
+                    <div class="tab-content" id="tab-meetings">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="meetingsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time</th>
+                                            <th>Client</th>
+                                            <th>RM</th>
+                                            <th>Type</th>
+                                            <th>Agenda</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-calls">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="callsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time</th>
+                                            <th>Client</th>
+                                            <th>RM</th>
+                                            <th>Direction</th>
+                                            <th>Duration</th>
+                                            <th>Purpose</th>
+                                            <th>Outcome</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KYC & Onboarding Module -->
+                <section class="module" id="module-kyc">
+                    <div class="page-header">
+                        <h1>KYC & Onboarding</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addKYCBtn">
+                                <i class="fas fa-plus"></i> New KYC
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs" id="kycTabs">
+                        <button class="tab-btn active" data-tab="kyc-list">KYC List</button>
+                        <button class="tab-btn" data-tab="pending-docs">Pending Documents</button>
+                        <button class="tab-btn" data-tab="account-status">Account Status</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-kyc-list">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="kycStatusFilter" class="filter-select">
+                                    <option value="">All Status</option>
+                                    <option value="Not Started">Not Started</option>
+                                    <option value="Documents Pending">Documents Pending</option>
+                                    <option value="KYC In Progress">KYC In Progress</option>
+                                    <option value="KYC Submitted">KYC Submitted</option>
+                                    <option value="KYC Rejected">KYC Rejected</option>
+                                    <option value="KYC Completed">KYC Completed</option>
+                                </select>
+                                <select id="accountStatusFilter" class="filter-select">
+                                    <option value="">All Account Status</option>
+                                    <option value="Lead">Lead</option>
+                                    <option value="Application Started">Application Started</option>
+                                    <option value="Application Submitted">Application Submitted</option>
+                                    <option value="Rejected">Rejected</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Fulfilment Ready">Fulfilment Ready</option>
+                                    <option value="Ready to Trade">Ready to Trade</option>
+                                    <option value="Active">Active</option>
+                                </select>
+                            </div>
+                            <div class="filter-search">
+                                <input type="text" id="kycSearch" placeholder="Search KYC..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="kycTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>KYC Status</th>
+                                            <th>Account Status</th>
+                                            <th>Pending Reason</th>
+                                            <th>Documents</th>
+                                            <th>Submitted</th>
+                                            <th>Assigned</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-pending-docs">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="pendingDocsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>Missing Document</th>
+                                            <th>Status</th>
+                                            <th>Requested Date</th>
+                                            <th>Follow-ups</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-account-status">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="accountStatusTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>Account Status</th>
+                                            <th>Pending Since</th>
+                                            <th>Pending Reason</th>
+                                            <th>KYC Status</th>
+                                            <th>Assigned</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Products & Opportunities Module -->
+                <section class="module" id="module-products">
+                    <div class="page-header">
+                        <h1>Products & Opportunities</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addProductBtn" data-admin-only>
+                                <i class="fas fa-plus"></i> New Product
+                            </button>
+                            <button class="btn btn-secondary" id="addOpportunityBtn">
+                                <i class="fas fa-bullseye"></i> New Opportunity
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs" id="productTabs">
+                        <button class="tab-btn active" data-tab="products">Product Master</button>
+                        <button class="tab-btn" data-tab="opportunities">Opportunities</button>
+                        <button class="tab-btn" data-tab="client-matrix">Client Product Matrix</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-products">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="productCategoryFilter" class="filter-select">
+                                    <option value="">All Categories</option>
+                                    <option value="Trading">Trading</option>
+                                    <option value="Investment">Investment</option>
+                                    <option value="Insurance">Insurance</option>
+                                    <option value="Other Services">Other Services</option>
+                                </select>
+                            </div>
+                            <div class="filter-search">
+                                <input type="text" id="productSearch" placeholder="Search products..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="productsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Name</th>
+                                            <th>Category</th>
+                                            <th>Sub-Category</th>
+                                            <th>Description</th>
+                                            <th>Pricing</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-opportunities">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="oppStageFilter" class="filter-select">
+                                    <option value="">All Stages</option>
+                                    <option value="Created">Created</option>
+                                    <option value="Discussion">Discussion</option>
+                                    <option value="Interested">Interested</option>
+                                    <option value="Proposal">Proposal</option>
+                                    <option value="Documentation">Documentation</option>
+                                    <option value="Investment">Investment</option>
+                                    <option value="Won">Won</option>
+                                    <option value="Lost">Lost</option>
+                                </select>
+                                <select id="oppProductFilter" class="filter-select">
+                                    <option value="">All Products</option>
+                                </select>
+                                <select id="oppRMFilter" class="filter-select" data-admin-only>
+                                    <option value="">All RMs</option>
+                                </select>
+                            </div>
+                            <div class="filter-search">
+                                <input type="text" id="oppSearch" placeholder="Search opportunities..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="opportunitiesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Client</th>
+                                            <th>Product</th>
+                                            <th>Stage</th>
+                                            <th>Value</th>
+                                            <th>Probability</th>
+                                            <th>Expected Close</th>
+                                            <th>RM</th>
+                                            <th>Next Action</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-client-matrix">
+                        <div class="filter-bar">
+                            <div class="filter-search">
+                                <input type="text" id="matrixSearch" placeholder="Search client..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table client-matrix-table" id="clientMatrixTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>Segment</th>
+                                            <th>Equity</th>
+                                            <th>F&O</th>
+                                            <th>Commodity</th>
+                                            <th>Currency</th>
+                                            <th>Mutual Funds</th>
+                                            <th>SIP</th>
+                                            <th>IPO</th>
+                                            <th>PMS</th>
+                                            <th>Life Insurance</th>
+                                            <th>General Insurance</th>
+                                            <th>Demat</th>
+                                            <th>PAN Services</th>
+                                            <th>LAS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sales Pipeline Module -->
+                <section class="module" id="module-pipeline">
+                    <div class="page-header">
+                        <h1>Sales Pipeline</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addPipelineLeadBtn">
+                                <i class="fas fa-plus"></i> Add to Pipeline
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-hint">
+                        <i class="fas fa-grip-vertical"></i>
+                        <span><strong>Drag &amp; drop</strong> lead cards between stages to update their status. On touch screens, use the stage dropdown on each card.</span>
+                    </div>
+
+                    <div class="pipeline-view" id="pipelineView"></div>
+                </section>
+
+                <!-- IPO Management Module -->
+                <section class="module" id="module-ipo">
+                    <div class="page-header">
+                        <h1>IPO Management</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addIPOBtn">
+                                <i class="fas fa-plus"></i> New Application
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid ipo-kpi" id="ipoKPIs"></div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <select id="ipoStatusFilter" class="filter-select">
+                                <option value="">All Status</option>
+                                <option value="Applied">Applied</option>
+                                <option value="Mandate Pending">Mandate Pending</option>
+                                <option value="Allotted">Allotted</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Refunded">Refunded</option>
+                            </select>
+                            <select id="ipoMandateFilter" class="filter-select">
+                                <option value="">All Mandate Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                            <select id="ipoRecommendationFilter" class="filter-select recommendation-filter">
+                                <option value="">All Recommendations</option>
+                                <option value="Worth Applying">Worth Applying</option>
+                                <option value="Not Worth Applying">Not Worth Applying</option>
+                            </select>
+                        </div>
+                        <div class="filter-search">
+                            <input type="text" id="ipoSearch" placeholder="Search IPO applications..." class="search-input">
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table" id="ipoTable">
+                                <thead>
+                                    <tr>
+                                        <th>IPO Name</th>
+                                        <th>Recommendation</th>
+                                        <th>Client</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Quantity</th>
+                                        <th>UPI/Bank</th>
+                                        <th>Mandate</th>
+                                        <th>Status</th>
+                                        <th>Allotment</th>
+                                        <th>Refund</th>
+                                        <th>RM</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Service & Support Module -->
+                <section class="module" id="module-service">
+                    <div class="page-header">
+                        <h1>Service & Support</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addTicketBtn">
+                                <i class="fas fa-plus"></i> New Ticket
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs" id="serviceTabs">
+                        <button class="tab-btn active" data-tab="tickets">All Tickets</button>
+                        <button class="tab-btn" data-tab="my-tickets">My Tickets</button>
+                        <button class="tab-btn" data-tab="sla">SLA Tracking</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-tickets">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="ticketStatusFilter" class="filter-select">
+                                    <option value="">All Status</option>
+                                    <option value="Open">Open</option>
+                                    <option value="Assigned">Assigned</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Pending Client">Pending Client</option>
+                                    <option value="Resolved">Resolved</option>
+                                    <option value="Closed">Closed</option>
+                                </select>
+                                <select id="ticketPriorityFilter" class="filter-select">
+                                    <option value="">All Priority</option>
+                                    <option value="Critical">Critical</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                                <select id="ticketCategoryFilter" class="filter-select">
+                                    <option value="">All Categories</option>
+                                    <option value="Account">Account</option>
+                                    <option value="Trading">Trading</option>
+                                    <option value="KYC">KYC</option>
+                                    <option value="IPO">IPO</option>
+                                    <option value="Portfolio">Portfolio</option>
+                                    <option value="Technical">Technical</option>
+                                    <option value="Billing">Billing</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="filter-search">
+                                <input type="text" id="ticketSearch" placeholder="Search tickets..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="ticketsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticket ID</th>
+                                            <th>Client</th>
+                                            <th>Type</th>
+                                            <th>Category</th>
+                                            <th>Priority</th>
+                                            <th>Assigned</th>
+                                            <th>Raised</th>
+                                            <th>SLA</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-my-tickets">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="myTicketsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticket ID</th>
+                                            <th>Client</th>
+                                            <th>Type</th>
+                                            <th>Priority</th>
+                                            <th>SLA Due</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-sla">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="slaTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticket ID</th>
+                                            <th>Client</th>
+                                            <th>Category</th>
+                                            <th>Priority</th>
+                                            <th>SLA Hours</th>
+                                            <th>Elapsed</th>
+                                            <th>Remaining</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Portfolio / Investment Review Module -->
+                <section class="module" id="module-portfolio">
+                    <div class="page-header">
+                        <h1>Portfolio / Investment Review</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="scheduleReviewBtn">
+                                <i class="fas fa-calendar-plus"></i> Schedule Review
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <select id="portfolioSegmentFilter" class="filter-select">
+                                <option value="">All Segments</option>
+                                <option value="A">A - High Value</option>
+                                <option value="B">B - Growth</option>
+                                <option value="C">C - Standard</option>
+                                <option value="D">D - Inactive</option>
+                            </select>
+                            <select id="portfolioRMFilter" class="filter-select" data-admin-only>
+                                <option value="">All RMs</option>
+                            </select>
+                        </div>
+                        <div class="filter-search">
+                            <input type="text" id="portfolioSearch" placeholder="Search client..." class="search-input">
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table" id="portfolioTable">
+                                <thead>
+                                    <tr>
+                                        <th>Client</th>
+                                        <th>Segment</th>
+                                        <th>Total Value</th>
+                                        <th>Equity</th>
+                                        <th>MF/SIP</th>
+                                        <th>PMS</th>
+                                        <th>IPO</th>
+                                        <th>Insurance</th>
+                                        <th>Last Review</th>
+                                        <th>Next Review</th>
+                                        <th>RM</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Revenue & Performance Module -->
+                <section class="module" id="module-revenue">
+                    <div class="page-header">
+                        <h1>Revenue & Performance</h1>
+                        <div class="page-actions">
+                            <select id="revenuePeriod" class="filter-select" style="width: auto;">
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid" id="revenueKPIs"></div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Revenue by Product</h3>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="revenueByProductChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card" data-admin-only>
+                            <div class="chart-header">
+                                <h3>Revenue by RM</h3>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="revenueByRMChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tables-grid">
+                        <div class="table-card">
+                            <div class="table-header">
+                                <h3>RM Performance</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="revenueRMTable">
+                                    <thead>
+                                        <tr>
+                                            <th>RM</th>
+                                            <th>Target</th>
+                                            <th>Achievement</th>
+                                            <th>%</th>
+                                            <th>Gap/Surplus</th>
+                                            <th>New Client Rev</th>
+                                            <th>Existing Client Rev</th>
+                                            <th>Avg/Client</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-header">
+                                <h3>Product Performance</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="productRevenueTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Revenue</th>
+                                            <th>Count</th>
+                                            <th>Avg Value</th>
+                                            <th>Growth</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports & MIS Module -->
+                <section class="module" id="module-reports">
+                    <div class="page-header">
+                        <h1>Reports & MIS</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="generateReportBtn">
+                                <i class="fas fa-file-pdf"></i> Download PDF Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="report-callout">
+                        <div class="report-callout-icon"><i class="fas fa-file-pdf"></i></div>
+                        <div>
+                            <strong>Board-ready MIS in one click</strong>
+                            <span>Every report downloads as a formatted PDF with the report title, generated date, your name and role, summary metrics and clean data tables. <span id="reportScopeText">Company-wide data is included.</span></span>
+                        </div>
+                    </div>
+
+                    <div class="report-categories">
+                        <div class="report-category">
+                            <h3>Lead & Conversion Reports</h3>
+                            <div class="report-list" id="leadReports"></div>
+                        </div>
+                        <div class="report-category">
+                            <h3>Client & Relationship Reports</h3>
+                            <div class="report-list" id="clientReports"></div>
+                        </div>
+                        <div class="report-category">
+                            <h3>Revenue & Performance Reports</h3>
+                            <div class="report-list" id="revenueReports"></div>
+                        </div>
+                        <div class="report-category">
+                            <h3>KYC & Onboarding Reports</h3>
+                            <div class="report-list" id="kycReports"></div>
+                        </div>
+                        <div class="report-category">
+                            <h3>Service & Support Reports</h3>
+                            <div class="report-list" id="serviceReports"></div>
+                        </div>
+                        <div class="report-category">
+                            <h3>IPO & Product Reports</h3>
+                            <div class="report-list" id="ipoReports"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Employee / RM Management Module -->
+                <section class="module" id="module-employees">
+                    <div class="page-header">
+                        <h1>Employee / RM Management</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addEmployeeBtn">
+                                <i class="fas fa-plus"></i> Add Employee
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs" id="employeeTabs">
+                        <button class="tab-btn active" data-tab="employees">All Employees</button>
+                        <button class="tab-btn" data-tab="rms">Relationship Managers</button>
+                        <button class="tab-btn" data-tab="teams">Teams & Branches</button>
+                        <button class="tab-btn" data-tab="targets">Targets</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-employees">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="empRoleFilter" class="filter-select">
+                                    <option value="">All Roles</option>
+                                    <option value="RM" selected>Relationship Manager</option>
+                                </select>
+                                <select id="empStatusFilter" class="filter-select">
+                                    <option value="">All Status</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="filter-search">
+                                <input type="text" id="empSearch" placeholder="Search employees..." class="search-input">
+                            </div>
+                        </div>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="employeesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Role</th>
+                                            <th>Branch</th>
+                                            <th>Email</th>
+                                            <th>Mobile</th>
+                                            <th>Joining Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-rms">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="rmsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>RM</th>
+                                            <th>Branch</th>
+                                            <th>Leads</th>
+                                            <th>Clients</th>
+                                            <th>Active</th>
+                                            <th>Inactive</th>
+                                            <th>Revenue</th>
+                                            <th>Target</th>
+                                            <th>Achievement</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-teams">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="teamsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Branch/Team</th>
+                                            <th>Manager</th>
+                                            <th>Members</th>
+                                            <th>Total Leads</th>
+                                            <th>Total Clients</th>
+                                            <th>Revenue</th>
+                                            <th>Target</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-targets">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="targetsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>RM</th>
+                                            <th>Period</th>
+                                            <th>Lead Target</th>
+                                            <th>Conversion Target</th>
+                                            <th>Revenue Target</th>
+                                            <th>Cross-sell Target</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tasks & Escalations Module -->
+                <section class="module" id="module-tasks">
+                    <div class="page-header">
+                        <h1>Tasks & Escalations</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="addTaskBtn">
+                                <i class="fas fa-plus"></i> New Task
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs" id="taskTabs">
+                        <button class="tab-btn active" data-tab="my-tasks">My Tasks</button>
+                        <button class="tab-btn" data-tab="escalations">Escalations</button>
+                        <button class="tab-btn" data-tab="automation" data-admin-only>Automation Rules</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-my-tasks">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="taskFilter" class="filter-select">
+                                    <option value="all">All</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="overdue">Overdue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="task-board" id="taskBoard"></div>
+                    </div>
+
+                    <div class="tab-content" id="tab-escalations">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="escalationsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Type</th>
+                                            <th>Client/Lead</th>
+                                            <th>Issue</th>
+                                            <th>Level</th>
+                                            <th>Raised By</th>
+                                            <th>Raised On</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-automation" data-admin-only>
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="automationTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Rule Name</th>
+                                            <th>Trigger</th>
+                                            <th>Condition</th>
+                                            <th>Action</th>
+                                            <th>Recipients</th>
+                                            <th>Status</th>
+                                            <th>Last Run</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings & Master Data Module -->
+                <section class="module" id="module-settings">
+                    <div class="page-header">
+                        <h1>Settings & Master Data</h1>
+                    </div>
+
+                    <div class="tabs" id="settingsTabs">
+                        <button class="tab-btn active" data-tab="master-data">Master Data</button>
+                        <button class="tab-btn" data-tab="roles">Roles & Permissions</button>
+                        <button class="tab-btn" data-tab="workflows">Workflows</button>
+                        <button class="tab-btn" data-tab="notifications">Notifications</button>
+                        <button class="tab-btn" data-tab="system">System Settings</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-master-data">
+                        <div class="settings-grid">
+                            <div class="settings-card">
+                                <h3><i class="fas fa-map-marker-alt"></i> Cities</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('cities')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-users"></i> Lead Sources</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('leadSources')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-tags"></i> Lead Types</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('leadTypes')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-box"></i> Product Categories</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('productCategories')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-chart-pie"></i> Client Segments</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('clientSegments')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-exclamation-triangle"></i> Lost Reasons</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('lostReasons')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-file-alt"></i> Document Types</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('documentTypes')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-headset"></i> Complaint Categories</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('complaintCategories')">Manage</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3><i class="fas fa-building"></i> Branches</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openMasterModal('branches')">Manage</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-roles">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="rolesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Role</th>
+                                            <th>Description</th>
+                                            <th>Access Level</th>
+                                            <th>Modules</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-workflows">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="workflowsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Trigger</th>
+                                            <th>Steps</th>
+                                            <th>Status</th>
+                                            <th>Last Run</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-notifications">
+                        <div class="table-card">
+                            <div class="table-responsive">
+                                <table class="data-table" id="notificationsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Template</th>
+                                            <th>Channel</th>
+                                            <th>Trigger</th>
+                                            <th>Recipients</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-system">
+                        <div class="settings-form">
+                            <h3>General Settings</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Company Name</label>
+                                    <input type="text" value="S.M. Securities" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label>Timezone</label>
+                                    <select class="form-control">
+                                        <option>Asia/Kolkata (IST)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Date Format</label>
+                                    <select class="form-control">
+                                        <option>DD/MM/YYYY</option>
+                                        <option>MM/DD/YYYY</option>
+                                        <option>YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Currency</label>
+                                    <select class="form-control">
+                                        <option>INR (₹)</option>
+                                        <option>USD ($)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="saveSystemSettings()">Save Settings</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================
+         MODALS - All Modals Fully Functional
+         ======================================== -->
+
+    <!-- Lead Modal -->
+    <div class="modal" id="leadModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="leadModalTitle">New Lead</h2>
+                <button class="modal-close" onclick="closeModal('leadModal')">&times;</button>
+            </div>
+            <form id="leadForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Lead Name *</label>
+                        <input type="text" name="leadName" required class="form-control" placeholder="Enter client name">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="tel" name="mobile" required class="form-control" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="client@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <select name="city" class="form-control" id="leadCity">
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Chennai">Chennai</option>
+                            <option value="Kolkata">Kolkata</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Lead Source *</label>
+                        <select name="source" required class="form-control" id="leadSource"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Lead Type</label>
+                        <select name="type" class="form-control" id="leadType">
+                            <option value="New">New</option>
+                            <option value="Existing">Existing</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Product Interest <span class="field-hint">Select one or more</span></label>
+                        <div class="product-pills" id="leadProductPills" aria-label="Product interest"></div>
+                        <select name="products" id="leadProducts" multiple hidden aria-hidden="true"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned RM *</label>
+                        <select name="assignedRM" required class="form-control" id="leadAssignedRM"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority" class="form-control">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control" id="leadStatus">
+                            <option value="New">New</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Value (₹)</label>
+                        <input type="number" name="expectedValue" class="form-control" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>First Contact Date</label>
+                        <input type="date" name="firstContactDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Next Follow-up</label>
+                        <input type="datetime-local" name="nextFollowup" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Conversion Date</label>
+                        <input type="date" name="expectedConversionDate" class="form-control">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="3" placeholder="Add remarks..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('leadModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client Modal -->
+    <div class="modal" id="clientModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="clientModalTitle">New Client</h2>
+                <button class="modal-close" onclick="closeModal('clientModal')">&times;</button>
+            </div>
+            <form id="clientForm" class="modal-body">
+                <div class="form-tabs">
+                    <button type="button" class="form-tab active" data-tab="basic">Basic Info</button>
+                    <button type="button" class="form-tab" data-tab="address">Address &amp; PAN</button>
+                    <button type="button" class="form-tab" data-tab="relationship">Relationship</button>
+                    <button type="button" class="form-tab" data-tab="kyc">KYC Details</button>
+                </div>
+
+                <div class="form-tab-content active" id="tab-basic">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Client Name *</label>
+                            <input type="text" name="clientName" required class="form-control" placeholder="Enter client name">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" name="dob" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender" class="form-control">
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile *</label>
+                            <input type="tel" name="mobile" required class="form-control" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="client@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Occupation</label>
+                            <input type="text" name="occupation" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Employer/Business</label>
+                            <input type="text" name="employer" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Annual Income (₹)</label>
+                            <input type="number" name="annualIncome" class="form-control" step="0.01" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Risk Profile</label>
+                            <select name="riskProfile" class="form-control">
+                                <option value="">Select</option>
+                                <option value="Conservative">Conservative</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Aggressive">Aggressive</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Investment Experience</label>
+                            <select name="investmentExperience" class="form-control">
+                                <option value="">Select</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-tab-content" id="tab-address">
+                    <div class="address-intro">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <div><strong>Address &amp; PAN Details</strong><small>Used for KYC verification and account opening documents.</small></div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>PAN Number *</label>
+                            <input type="text" name="pan" class="form-control pan-input" maxlength="10" placeholder="ABCDE1234F" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]">
+                            <small class="form-hint">10 characters · 5 letters, 4 digits, 1 letter</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Aadhaar Number</label>
+                            <input type="text" name="aadhaar" class="form-control" maxlength="12" placeholder="12-digit Aadhaar number">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Residential Address</label>
+                            <textarea name="address" class="form-control" rows="3" placeholder="Flat / House No., Street, Area, Landmark..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <select name="city" class="form-control" id="clientCity">
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Kolkata">Kolkata</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="state" class="form-control" placeholder="Maharashtra">
+                        </div>
+                        <div class="form-group">
+                            <label>PIN Code</label>
+                            <input type="text" name="pincode" class="form-control" maxlength="6" placeholder="400001">
+                        </div>
+                        <div class="form-group">
+                            <label>PAN Verification</label>
+                            <select name="panStatus" class="form-control">
+                                <option value="Pending">Pending</option>
+                                <option value="Verified">Verified</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-tab-content" id="tab-relationship">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Assigned RM *</label>
+                            <select name="assignedRM" required class="form-control" id="clientAssignedRM"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Branch</label>
+                            <select name="branch" class="form-control" id="clientBranch">
+                                <option value="Head Office">Head Office</option>
+                                <option value="Bangalore Branch">Bangalore Branch</option>
+                                <option value="Delhi Branch">Delhi Branch</option>
+                                <option value="Chennai Branch">Chennai Branch</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Client Since</label>
+                            <input type="date" name="clientSince" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Client Category</label>
+                            <select name="category" class="form-control">
+                                <option value="Individual">Individual</option>
+                                <option value="HUF">HUF</option>
+                                <option value="Corporate">Corporate</option>
+                                <option value="NRI">NRI</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Client Segment</label>
+                            <select name="segment" class="form-control" id="clientSegment">
+                                <option value="C">C - Standard</option>
+                                <option value="B">B - Growth</option>
+                                <option value="A">A - High Value</option>
+                                <option value="D">D - Inactive</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Client Priority</label>
+                            <select name="priority" class="form-control">
+                                <option value="High">High</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Relationship Status</label>
+                            <select name="relationshipStatus" class="form-control">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="Dormant">Dormant</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-tab-content" id="tab-kyc">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>KYC Status</label>
+                            <select name="kycStatus" class="form-control" id="clientKYCStatus">
+                                <option value="Not Started">Not Started</option>
+                                <option value="Documents Pending">Documents Pending</option>
+                                <option value="KYC In Progress">KYC In Progress</option>
+                                <option value="KYC Submitted">KYC Submitted</option>
+                                <option value="KYC Rejected">KYC Rejected</option>
+                                <option value="KYC Completed">KYC Completed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Account Status</label>
+                            <select name="accountStatus" class="form-control">
+                                <option value="Lead">Lead</option>
+                                <option value="Application Started">Application Started</option>
+                                <option value="Application Submitted">Application Submitted</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Fulfilment Ready">Fulfilment Ready</option>
+                                <option value="Ready to Trade">Ready to Trade</option>
+                                <option value="Active">Active</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Documents Submitted</label>
+                            <div class="checkbox-group" id="kycDocuments">
+                                <label class="checkbox-item"><input type="checkbox" name="docPAN"> PAN Card</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docAadhaar"> Aadhaar Card</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docAddress"> Proof of Address</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docBank"> Bank Statement</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docSignature"> Signature</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docPhoto"> Photograph</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docNominee"> Nominee Details</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docDDPI"> DDPI</label>
+                                <label class="checkbox-item"><input type="checkbox" name="docIPV"> IPV</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('clientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Activity Modal -->
+    <div class="modal" id="activityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="activityModalTitle">Log Activity</h2>
+                <button class="modal-close" onclick="closeModal('activityModal')">&times;</button>
+            </div>
+            <form id="activityForm" class="modal-body">
+                <div class="form-group followup-client-search">
+                    <label for="followupClientSearch">Search Client Name</label>
+                    <div class="client-search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="followupClientSearch" class="form-control" autocomplete="off" placeholder="Type a client or lead name to link...">
+                        <div class="client-search-results" id="followupClientResults" hidden></div>
+                    </div>
+                    <span class="field-hint">Search clients and leads, then select one to link this entry.</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Client *</label>
+                        <select name="client" required class="form-control" id="activityClient"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>RM *</label>
+                        <select name="rm" required class="form-control" id="activityRM"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" name="date" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Time *</label>
+                        <input type="time" name="time" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Activity Type *</label>
+                        <select name="type" required class="form-control" id="activityType">
+                            <option value="Call">Call</option>
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="Email">Email</option>
+                            <option value="Meeting">Meeting</option>
+                            <option value="Video Meeting">Video Meeting</option>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Product Discussion">Product Discussion</option>
+                            <option value="Portfolio Review">Portfolio Review</option>
+                            <option value="KYC Follow-up">KYC Follow-up</option>
+                            <option value="Complaint">Complaint</option>
+                            <option value="Service Request">Service Request</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Purpose *</label>
+                        <input type="text" name="purpose" required class="form-control" placeholder="e.g., Follow-up on investment">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Discussion</label>
+                        <textarea name="discussion" class="form-control" rows="3" placeholder="Discussion notes..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Outcome</label>
+                        <textarea name="outcome" class="form-control" rows="2" placeholder="What was the outcome?"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Next Action</label>
+                        <textarea name="nextAction" class="form-control" rows="2" placeholder="Next action items..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Next Follow-up</label>
+                        <input type="datetime-local" name="nextFollowup" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority" class="form-control">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2" placeholder="Additional remarks..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('activityModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="activitySubmitBtn">Save Activity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KYC Modal -->
+    <div class="modal" id="kycModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="kycModalTitle">KYC Details</h2>
+                <button class="modal-close" onclick="closeModal('kycModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="kycModalBody">
+                <p>Select a client from KYC module to view details.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Opportunity Modal -->
+    <div class="modal" id="opportunityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="opportunityModalTitle">New Opportunity</h2>
+                <button class="modal-close" onclick="closeModal('opportunityModal')">&times;</button>
+            </div>
+            <form id="opportunityForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Client *</label>
+                        <select name="client" required class="form-control" id="oppClient"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Product *</label>
+                        <select name="product" required class="form-control" id="oppProduct"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Stage</label>
+                        <select name="stage" class="form-control" id="oppStage">
+                            <option value="Created">Created</option>
+                            <option value="Discussion">Discussion</option>
+                            <option value="Interested">Interested</option>
+                            <option value="Proposal">Proposal</option>
+                            <option value="Documentation">Documentation</option>
+                            <option value="Investment">Investment</option>
+                            <option value="Won">Won</option>
+                            <option value="Lost">Lost</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Value (₹)</label>
+                        <input type="number" name="value" class="form-control" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Probability (%)</label>
+                        <input type="number" name="probability" class="form-control" min="0" max="100" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Close Date</label>
+                        <input type="date" name="expectedClose" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned RM</label>
+                        <select name="rm" class="form-control" id="oppRM"></select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Next Action</label>
+                        <textarea name="nextAction" class="form-control" rows="2" placeholder="Next action..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2" placeholder="Remarks..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('opportunityModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Opportunity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- IPO Modal -->
+    <div class="modal" id="ipoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="ipoModalTitle">New IPO Application</h2>
+                <button class="modal-close" onclick="closeModal('ipoModal')">&times;</button>
+            </div>
+            <form id="ipoForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>IPO Name *</label>
+                        <input type="text" name="ipoName" required class="form-control" placeholder="e.g., XYZ Technologies IPO">
+                    </div>
+                    <div class="form-group">
+                        <label>Client *</label>
+                        <select name="client" required class="form-control" id="ipoClient"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Recommendation</label>
+                        <select name="ipoRecommendation" class="form-control" id="ipoRecommendation">
+                            <option value="Worth Applying">Worth Applying</option>
+                            <option value="Not Worth Applying">Not Worth Applying</option>
+                        </select>
+                        <small class="form-hint">Worth Applying shows a green badge; Not Worth Applying shows a red badge in the IPO table.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Application Date</label>
+                        <input type="date" name="appDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Application Amount (₹)</label>
+                        <input type="number" name="appAmount" class="form-control" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" name="quantity" class="form-control" placeholder="Number of shares">
+                    </div>
+                    <div class="form-group">
+                        <label>UPI/Bank Status</label>
+                        <select name="upiStatus" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Success">Success</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mandate Status</label>
+                        <select name="mandateStatus" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Application Status</label>
+                        <select name="appStatus" class="form-control">
+                            <option value="Applied">Applied</option>
+                            <option value="Allotted">Allotted</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Allotment Status</label>
+                        <select name="allotmentStatus" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Allotted">Allotted</option>
+                            <option value="Not Allotted">Not Allotted</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Refund Status</label>
+                        <select name="refundStatus" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Processed">Processed</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>RM</label>
+                        <select name="rm" class="form-control" id="ipoRM"></select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2" placeholder="Remarks..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('ipoModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal" id="ticketModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="ticketModalTitle">New Ticket</h2>
+                <button class="modal-close" onclick="closeModal('ticketModal')">&times;</button>
+            </div>
+            <form id="ticketForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Client *</label>
+                        <select name="client" required class="form-control" id="ticketClient"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Complaint Type *</label>
+                        <select name="type" required class="form-control" id="ticketType">
+                            <option value="Query">Query</option>
+                            <option value="Complaint">Complaint</option>
+                            <option value="Request">Request</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select name="category" required class="form-control" id="ticketCategory">
+                            <option value="Account">Account</option>
+                            <option value="Trading">Trading</option>
+                            <option value="KYC">KYC</option>
+                            <option value="IPO">IPO</option>
+                            <option value="Portfolio">Portfolio</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Billing">Billing</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority" class="form-control">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned To</label>
+                        <select name="assigned" class="form-control" id="ticketAssigned"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>SLA Hours</label>
+                        <input type="number" name="sla" class="form-control" value="24">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description *</label>
+                        <textarea name="description" required class="form-control" rows="3" placeholder="Describe the issue..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Resolution</label>
+                        <textarea name="resolution" class="form-control" rows="2" placeholder="How was it resolved?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('ticketModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">New Product</h2>
+                <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <form id="productForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Product Code *</label>
+                        <input type="text" name="code" required class="form-control" placeholder="e.g., EQ001">
+                    </div>
+                    <div class="form-group">
+                        <label>Product Name *</label>
+                        <input type="text" name="name" required class="form-control" placeholder="Enter product name">
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select name="category" required class="form-control" id="productCategory">
+                            <option value="Trading">Trading</option>
+                            <option value="Investment">Investment</option>
+                            <option value="Insurance">Insurance</option>
+                            <option value="Other Services">Other Services</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sub-Category</label>
+                        <input type="text" name="subCategory" class="form-control" id="productSubCategory" placeholder="e.g., Equity">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Product description..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Pricing Model</label>
+                        <select name="pricing" class="form-control">
+                            <option value="Flat">Flat Fee</option>
+                            <option value="Percentage">Percentage</option>
+                            <option value="Tiered">Tiered</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('productModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Employee Modal -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="employeeModalTitle">New Employee</h2>
+                <button class="modal-close" onclick="closeModal('employeeModal')">&times;</button>
+            </div>
+            <form id="employeeForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" name="empId" class="form-control" readonly placeholder="Auto-generated">
+                    </div>
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" name="name" required class="form-control" placeholder="Enter employee name">
+                    </div>
+                    <div class="form-group">
+                        <label>Role *</label>
+                        <select name="role" required class="form-control" id="empRole">
+                            <option value="RM" selected>Relationship Manager</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Branch</label>
+                        <select name="branch" class="form-control" id="empBranch">
+                            <option value="Head Office">Head Office</option>
+                            <option value="Bangalore Branch">Bangalore Branch</option>
+                            <option value="Delhi Branch">Delhi Branch</option>
+                            <option value="Chennai Branch">Chennai Branch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="email" required class="form-control" placeholder="employee@sminc.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile</label>
+                        <input type="tel" name="mobile" class="form-control" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-group">
+                        <label>Joining Date</label>
+                        <input type="date" name="joiningDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Reporting To</label>
+                        <select name="reportingTo" class="form-control" id="empReporting"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('employeeModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">New Task</h2>
+                <button class="modal-close" onclick="closeModal('taskModal')">&times;</button>
+            </div>
+            <form id="taskForm" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Title *</label>
+                        <input type="text" name="title" required class="form-control" placeholder="Task title">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select name="type" class="form-control">
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Call">Call</option>
+                            <option value="Meeting">Meeting</option>
+                            <option value="KYC">KYC</option>
+                            <option value="Documentation">Documentation</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Client/Lead</label>
+                        <select name="client" class="form-control" id="taskClient"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned To</label>
+                        <select name="assigned" class="form-control" id="taskAssigned"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority" class="form-control">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="datetime-local" name="dueDate" class="form-control">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Task description..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('taskModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Master Data Modal -->
+    <div class="modal" id="masterModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="masterModalTitle">Master Data</h2>
+                <button class="modal-close" onclick="closeModal('masterModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="masterModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Client Profile Detail Modal -->
+    <div class="modal" id="client360Modal">
+        <div class="modal-content xlarge">
+            <div class="modal-header">
+                <h2 id="client360ModalTitle">Client Profile</h2>
+                <button class="modal-close" onclick="closeModal('client360Modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="client360ModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content confirm-content">
+            <div class="confirm-icon" id="confirmIcon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="modal-header">
+                <h2 id="confirmTitle">Please confirm</h2>
+                <button class="modal-close" onclick="resolveConfirm(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-message" id="confirmMessage">Are you sure?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="resolveConfirm(false)">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmOk" onclick="resolveConfirm(true)">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Client-side PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
